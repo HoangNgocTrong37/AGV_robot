@@ -1,0 +1,86 @@
+# move_base & GlobalPlanner / DWAPlannerROS tuned for Raspberry Pi 3
+# Anti-oscillation near goal: proper acc_lim_trans, above-stiction min_vel_theta, no reverse hunting
+shutdown_costmaps: false
+controller_frequency: 8.0
+planner_frequency: 1.0
+controller_patience: 5.0
+planner_patience: 5.0
+max_planning_retries: 3
+conservative_reset_dist: 1.5
+oscillation_timeout: 8.0
+oscillation_distance: 0.15
+recovery_behavior_enabled: true
+clearing_rotation_allowed: false
+
+recovery_behaviors:
+  - name: "conservative_reset"
+    type: "clear_costmap_recovery/ClearCostmapRecovery"
+  - name: "aggressive_reset"
+    type: "clear_costmap_recovery/ClearCostmapRecovery"
+
+conservative_reset:
+  reset_distance: 1.5
+  layer_names: ["obstacle_layer"]
+
+aggressive_reset:
+  reset_distance: 0.0
+  layer_names: ["obstacle_layer"]
+
+base_global_planner: "global_planner/GlobalPlanner"
+base_local_planner: "dwa_local_planner/DWAPlannerROS"
+
+GlobalPlanner:
+  allow_unknown: false
+  use_dijkstra: true
+  use_quadratic: true
+  use_grid_path: false
+  old_navfn_behavior: false
+  default_tolerance: 0.15
+
+DWAPlannerROS:
+  # Differential drive velocity limits (ensure acc * dt > min_vel at 8Hz, dt=0.125s!)
+  max_vel_x: 0.22
+  min_vel_x: 0.0
+  max_vel_y: 0.0
+  min_vel_y: 0.0
+
+  max_vel_trans: 0.22
+  min_vel_trans: 0.04
+  trans_stopped_vel: 0.05
+
+  max_vel_theta: 0.85
+  min_vel_theta: 0.25
+  theta_stopped_vel: 0.15
+
+  # acc_lim_trans * 0.125 = 0.075 > 0.04; acc_lim_theta * 0.125 = 0.35 > 0.25
+  acc_lim_trans: 0.60
+  acc_lim_x: 0.60
+  acc_lim_y: 0.0
+  acc_lim_theta: 2.80
+
+  # Decisive goal stopping
+  xy_goal_tolerance: 0.15
+  yaw_goal_tolerance: 0.40
+  latch_xy_goal_tolerance: true
+
+  # Forward simulation (2cm/cell)
+  sim_time: 1.4
+  sim_granularity: 0.025
+  vx_samples: 8
+  vy_samples: 1
+  vth_samples: 16
+
+  # Trajectory scoring (twirling_scale penalizes wiggling near goal)
+  path_distance_bias: 32.0
+  goal_distance_bias: 24.0
+  occdist_scale: 0.04
+  twirling_scale: 0.5
+  forward_point_distance: 0.12
+  stop_time_buffer: 0.20
+  scaling_speed: 0.20
+  max_scaling_factor: 0.2
+
+  # Oscillation prevention
+  oscillation_reset_dist: 0.05
+  publish_traj_pc: false
+  publish_cost_grid_pc: false

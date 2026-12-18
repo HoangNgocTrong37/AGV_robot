@@ -1,0 +1,20 @@
+# Mau cau hinh /etc/wpa_supplicant/wpa_supplicant.conf tren Raspberry Pi 3
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
+update_config=1
+country=VN
+
+# Uu tien cao nhat: tu dong noi vao Hotspot may khach khi bat ./hotspot_on.sh
+network={
+	ssid="AGV_Robot_Net"
+	psk="agv12345678"
+	key_mgmt=WPA-PSK
+	priority=100
+}
+
+# Mang Wi-Fi du phong (co Internet de cap nhat/bao tri)
+network={
+	ssid="TEN_WIFI_DU_PHONG"
+	psk="MAT_KHAU_WIFI"
+	key_mgmt=WPA-PSK
+	priority=10
+}

@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<robot name="agv_diff">
+  <!-- Materials -->
+  <material name="blue"><color rgba="0.15 0.45 0.85 1.0"/></material>
+  <material name="dark_grey"><color rgba="0.2 0.2 0.2 1.0"/></material>
+  <material name="light_grey"><color rgba="0.7 0.7 0.7 1.0"/></material>
+  <material name="red"><color rgba="0.85 0.15 0.15 1.0"/></material>
+
+  <!-- base_link centered at midpoint of rear drive wheel axle, z = wheel radius -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0.0925 0.0 0.045" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.24 0.18 0.06"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0925 0.0 0.045" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.24 0.18 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Left Drive Wheel: D=6.5cm (r=3.25cm), width=2.5cm, y=+10.5cm -->
+  <link name="left_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.025"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0.0 0.105 0.0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Right Drive Wheel: D=6.5cm (r=3.25cm), width=2.5cm, y=-10.5cm -->
+  <link name="right_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.025"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0.0 -0.105 0.0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Caster wheel: 18.5cm from rear drive axle -->
+  <link name="caster_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.015"/>
+      </geometry>
+      <material name="light_grey"/>
+    </visual>
+  </link>
+  <joint name="caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_wheel_link"/>
+    <origin xyz="0.185 0.0 -0.0175" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Lidar LDS-006 on top deck: 10.5cm forward from drive axle, 14.5cm above floor (11.25cm above wheel axle), yaw=0 -->
+  <link name="laser_frame">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.04"/>
+      </geometry>
+      <material name="red"/>
+    </visual>
+  </link>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_frame"/>
+    <origin xyz="0.105 0.0 0.1125" rpy="0 0 3.1415926"/>
+  </joint>
+</robot>

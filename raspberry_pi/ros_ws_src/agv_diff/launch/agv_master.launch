@@ -1,0 +1,18 @@
+<launch>
+  <arg name="use_lidar" default="true"/>
+  <arg name="laser_yaw" default="3.1415926"/>
+  <arg name="web_port" default="8080"/>
+  <arg name="initial_mode" default="nav"/>
+
+  <!-- Always-on hardware base: Arduino Nano 50Hz PID + Odom + INA219 + Lidar LDS-006 + Static TF -->
+  <include file="$(find agv_diff)/launch/bringup.launch">
+    <arg name="use_lidar" value="$(arg use_lidar)"/>
+    <arg name="laser_yaw" value="$(arg laser_yaw)"/>
+  </include>
+
+  <!-- Unified Web Control Center (Mode Switcher NAV/SLAM, Auto-Localize, Save Map, RViz Costmap, HW Health) -->
+  <node name="agv_web_control" pkg="agv_diff" type="agv_web_control.py" output="screen">
+    <param name="port" value="$(arg web_port)"/>
+    <param name="initial_mode" value="$(arg initial_mode)"/>
+  </node>
+</launch>

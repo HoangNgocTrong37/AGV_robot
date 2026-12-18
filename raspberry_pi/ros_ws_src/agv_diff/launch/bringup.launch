@@ -1,0 +1,32 @@
+<launch>
+  <arg name="use_lidar" default="true"/>
+  <arg name="lidar_port" default="/dev/ttyAMA0"/>
+  <!-- Lidar LDS-006 mount relative to base_link (wheel axle at z=0.0325m):
+       10.5cm forward, 14.5cm above floor -> z=0.1125m above base_link,
+       verified Lidar 180deg ray faces robot front -> laser_yaw=3.1415926 -->
+  <arg name="laser_x" default="0.105"/>
+  <arg name="laser_y" default="0.0"/>
+  <arg name="laser_z" default="0.1125"/>
+  <arg name="laser_yaw" default="3.1415926"/>
+
+  <!-- Load URDF into robot_description for RViz -->
+  <param name="robot_description" textfile="$(find agv_diff)/urdf/agv_diff.urdf"/>
+
+  <!-- Arduino Nano 50Hz PID + Odometry + INA219 Base Driver -->
+  <node name="agv_base_driver" pkg="agv_diff" type="agv_base_driver.py" output="screen" respawn="false">
+    <rosparam file="$(find agv_diff)/config/robot_params.yaml" command="load"/>
+  </node>
+
+  <!-- Static TF: base_link -> laser_frame (works without robot_state_publisher) -->
+  <node pkg="tf" type="static_transform_publisher" name="base_to_laser_tf"
+        args="$(arg laser_x) $(arg laser_y) $(arg laser_z) $(arg laser_yaw) 0.0 0.0 base_link laser_frame 30"/>
+
+  <!-- Lidar LDS-006 via xv_11_laser_driver -->
+  <node if="$(arg use_lidar)" name="lds006_lidar" pkg="xv_11_laser_driver" type="neato_laser_publisher"
+        output="screen" respawn="false">
+    <param name="port" type="string" value="$(arg lidar_port)"/>
+    <param name="baud_rate" type="int" value="115200"/>
+    <param name="frame_id" type="string" value="laser_frame"/>
+    <param name="firmware_version" type="int" value="2"/>
+  </node>
+</launch>

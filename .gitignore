@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.bak
+*.swp
+.DS_Store
+build/
+devel/
+install/

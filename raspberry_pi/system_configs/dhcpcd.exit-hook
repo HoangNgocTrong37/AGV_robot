@@ -1,0 +1,10 @@
+#!/bin/sh
+if [ "$interface" = "wlan0" ]; then
+  case "$reason" in
+    BOUND|STATIC|REBOOT)
+      if [ -n "$new_ip_address" ] && [ "$new_ip_address" != "$old_ip_address" ]; then
+        systemctl restart agv-robot.service >/dev/null 2>&1 &
+      fi
+      ;;
+  esac
+fi

@@ -1,0 +1,14 @@
+# Mau cau hinh /etc/dhcpcd.conf tren Raspberry Pi 3
+# Copy doan duoi vao cuoi file /etc/dhcpcd.conf tren Pi
+
+# 1. Khi Pi noi vao Hotspot cua may khach (AGV_Robot_Net) -> IP tinh 192.168.60.10
+ssid AGV_Robot_Net
+static ip_address=192.168.60.10/24
+static routers=192.168.60.1
+static domain_name_servers=192.168.60.1
+
+# 2. (Tuy chon) Khi Pi noi vao Wi-Fi router van phong/nha -> dat IP tinh co dinh
+# ssid TEN_WIFI_ROUTER
+# static ip_address=192.168.1.161/24
+# static routers=192.168.1.1
+# static domain_name_servers=192.168.1.1 8.8.8.8

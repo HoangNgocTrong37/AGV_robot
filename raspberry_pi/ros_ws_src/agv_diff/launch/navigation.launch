@@ -1,0 +1,35 @@
+<launch>
+  <arg name="map_file" default="$(find agv_diff)/maps/latest_map.yaml"/>
+  <arg name="laser_yaw" default="3.1415926"/>
+  <arg name="use_web_ui" default="true"/>
+  <arg name="web_port" default="8080"/>
+
+  <!-- Base driver (Arduino Nano 50Hz PID + Odom + INA219) + Lidar LDS-006 + Static TF -->
+  <include file="$(find agv_diff)/launch/bringup.launch">
+    <arg name="use_lidar" value="true"/>
+    <arg name="laser_yaw" value="$(arg laser_yaw)"/>
+  </include>
+
+  <!-- Map Server -->
+  <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)" output="screen"/>
+
+  <!-- AMCL Localization -->
+  <node name="amcl" pkg="amcl" type="amcl" output="screen">
+    <rosparam file="$(find agv_diff)/config/nav/amcl_params.yaml" command="load"/>
+    <remap from="scan" to="/scan"/>
+  </node>
+
+  <!-- move_base: GlobalPlanner + DWA Local Planner -->
+  <node name="move_base" pkg="move_base" type="move_base" respawn="false" output="screen">
+    <rosparam file="$(find agv_diff)/config/nav/costmap_common_params.yaml" command="load" ns="global_costmap"/>
+    <rosparam file="$(find agv_diff)/config/nav/costmap_common_params.yaml" command="load" ns="local_costmap"/>
+    <rosparam file="$(find agv_diff)/config/nav/global_costmap_params.yaml" command="load"/>
+    <rosparam file="$(find agv_diff)/config/nav/local_costmap_params.yaml" command="load"/>
+    <rosparam file="$(find agv_diff)/config/nav/move_base_params.yaml" command="load"/>
+  </node>
+
+  <!-- Interactive Navigation Web Dashboard (2D Nav Goal, 2D Pose Estimate, Live Global/Local Paths) -->
+  <node if="$(arg use_web_ui)" name="nav_web_ui" pkg="agv_diff" type="nav_web_ui.py" output="screen">
+    <param name="port" value="$(arg web_port)"/>
+  </node>
+</launch>

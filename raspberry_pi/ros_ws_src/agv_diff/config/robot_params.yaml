@@ -1,0 +1,28 @@
+# AGV Differential Drive Parameters (ROS 1 Noetic)
+port: "/dev/ttyUSB0"
+baud: 115200
+
+# Physical chassis dimensions (measured)
+wheel_diameter: 0.065    # 6.5 cm
+wheel_width: 0.025       # 2.5 cm
+wheel_base: 0.210        # 21.0 cm (distance between left & right drive wheels)
+caster_offset_x: 0.185   # 18.5 cm (rear drive axle to caster wheel)
+
+# Encoder resolution (x1 RISING on Channel A)
+# Auto-calibrated via Lidar LDS-006 on floor (Run3 FWD=478.82, REV=475.89, diff=0.6%)
+ticks_per_rev: 477.35
+
+# Safety & velocity limits
+max_linear_vel: 0.35     # m/s
+max_angular_vel: 1.50    # rad/s
+max_wheel_tps: 950.0     # ticks/s safety clamp (motor max ~1080 ticks/s)
+cmd_timeout: 0.50        # seconds (matches Arduino 500ms hardware watchdog)
+
+# ROS frames
+odom_frame: "odom"
+base_frame: "base_link"
+publish_tf: true
+
+# Battery estimate (INA219 currently reads ~7.98V regulated Buck 2 rail)
+battery_full_v: 8.4
+battery_empty_v: 6.6

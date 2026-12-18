@@ -1,0 +1,18 @@
+[Unit]
+Description=AGV ROS 1 Noetic Differential Drive Robot (Base + Lidar + Nav/SLAM + Web UI)
+After=network-online.target dhcpcd.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agv_robot
+WorkingDirectory=/home/agv_robot
+ExecStart=/home/agv_robot/nano_fw/agv_start.sh
+ExecStopPost=/home/agv_robot/nano_fw/agv_hw_stop.sh
+KillSignal=SIGINT
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
